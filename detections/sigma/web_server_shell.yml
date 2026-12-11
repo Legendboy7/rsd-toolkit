@@ -1,0 +1,48 @@
+title: Web Server Spawned a Shell or Interpreter
+id: 5f0c2b1e-9a41-4f7a-9c1d-3b5e7a2d1001
+status: experimental
+description: >
+  A web or application server process started a command interpreter. This is
+  the process-side signature of a web shell or remote code execution.
+references:
+  - https://attack.mitre.org/techniques/T1059/
+  - https://attack.mitre.org/techniques/T1190/
+author: rsd-toolkit
+date: 2026/12/11
+tags:
+  - attack.execution
+  - attack.t1059
+  - attack.initial_access
+  - attack.t1190
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '/nginx'
+      - '/httpd'
+      - '/apache2'
+      - '/php-fpm'
+      - '/php-fpm7.4'
+      - '/php-fpm8.1'
+      - '/uwsgi'
+      - '/gunicorn'
+  selection_child:
+    Image|endswith:
+      - '/bash'
+      - '/sh'
+      - '/dash'
+      - '/zsh'
+      - '/python'
+      - '/python3'
+      - '/perl'
+      - '/php'
+      - '/nc'
+      - '/ncat'
+      - '/socat'
+  condition: selection_parent and selection_child
+falsepositives:
+  - Deployment or maintenance scripts intentionally executed by the web user
+  - CGI applications that legitimately call an interpreter
+level: high

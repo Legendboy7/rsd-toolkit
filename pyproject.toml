@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rsd-toolkit"
+version = "0.1.0"
+description = "Reverse-shell and shell-egress detection from process and connection metadata"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["psutil>=5.9"]
+keywords = ["security", "blueteam", "dfir", "reverse-shell", "detection"]
+
+[project.scripts]
+rsd = "rsd.cli:main"
+
+[tool.setuptools]
+packages = ["rsd"]

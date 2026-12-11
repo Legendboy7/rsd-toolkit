@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+cpp-lab/build/
+*.log
+*.pdb
+*.obj
+*.ilk
+demo.json
+demo-report.md

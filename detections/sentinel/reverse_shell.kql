@@ -1,0 +1,20 @@
+// Microsoft Defender XDR / Sentinel advanced hunting examples.
+// Field names follow the Defender XDR schema; confirm against your tenant.
+
+// 1) Web or application server spawning a shell
+DeviceProcessEvents
+| where InitiatingProcessFileName in~ ("w3wp.exe", "nginx.exe", "httpd.exe", "apache2", "php-fpm", "java.exe")
+| where FileName in~ ("cmd.exe", "powershell.exe", "pwsh.exe", "bash.exe", "sh", "python3", "perl", "nc", "socat")
+| project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine
+
+// 2) Document or browser spawning a shell
+DeviceProcessEvents
+| where InitiatingProcessFileName in~ ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe", "acrord32.exe", "chrome.exe", "msedge.exe", "firefox.exe")
+| where FileName in~ ("cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "mshta.exe", "rundll32.exe")
+| project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine
+
+// 3) Encoded PowerShell
+DeviceProcessEvents
+| where FileName in~ ("powershell.exe", "pwsh.exe")
+| where ProcessCommandLine matches regex @"-(enc|encodedcommand|ec)\s+[A-Za-z0-9+/=]{40,}"
+| project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessParentFileName

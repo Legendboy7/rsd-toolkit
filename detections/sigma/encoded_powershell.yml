@@ -1,0 +1,38 @@
+title: Encoded PowerShell Command
+id: 5f0c2b1e-9a41-4f7a-9c1d-3b5e7a2d1003
+status: experimental
+description: >
+  PowerShell was started with a base64 encoded command. Common in stagers,
+  but also used by some enterprise software.
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+  - https://attack.mitre.org/techniques/T1027/
+author: rsd-toolkit
+date: 2026/12/11
+tags:
+  - attack.execution
+  - attack.defense_evasion
+  - attack.t1059.001
+  - attack.t1027
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_image:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+  selection_flags:
+    CommandLine|contains:
+      - ' -enc '
+      - ' -encodedcommand '
+      - ' -ec '
+  filter_installers:
+    ParentImage|endswith:
+      - '\msiexec.exe'
+      - '\setup.exe'
+  condition: selection_image and selection_flags and not filter_installers
+falsepositives:
+  - Software installers and management agents
+  - Some backup and monitoring products
+level: high

@@ -1,0 +1,45 @@
+title: Office or Browser Process Spawned a Shell
+id: 5f0c2b1e-9a41-4f7a-9c1d-3b5e7a2d1002
+status: experimental
+description: >
+  A document reader, browser, or mail client started a command interpreter.
+  Strong signal for a malicious document, exploit chain, or phishing payload.
+references:
+  - https://attack.mitre.org/techniques/T1204/002/
+author: rsd-toolkit
+date: 2026/12/11
+tags:
+  - attack.execution
+  - attack.phishing
+  - attack.t1204.002
+  - attack.t1059
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '\WINWORD.EXE'
+      - '\EXCEL.EXE'
+      - '\POWERPNT.EXE'
+      - '\OUTLOOK.EXE'
+      - '\onenote.exe'
+      - '\AcroRd32.exe'
+      - '\FoxitReader.exe'
+      - '\chrome.exe'
+      - '\msedge.exe'
+      - '\firefox.exe'
+  selection_child:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+      - '\rundll32.exe'
+      - '\regsvr32.exe'
+  condition: selection_parent and selection_child
+falsepositives:
+  - Document add-ins that launch external helpers (rare, verify with the user)
+level: high

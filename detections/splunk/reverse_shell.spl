@@ -1,0 +1,30 @@
+# Splunk saved-search examples.
+# Adjust index/sourcetype to your environment before enabling.
+
+# 1) Web server spawned an interpreter (Sysmon EID 1)
+index=edr sourcetype=xmlwineventlog EventCode=1
+| eval parent=lower(InitiatingProcessFileName)
+| eval child=lower(Image)
+| where match(parent, "^(w3wp|nginx|httpd|apache2|php-fpm)\.exe$")
+    AND match(child, "(cmd|powershell|pwsh|bash|sh|python|perl|nc|socat)\.exe$")
+| table _time host user parent child CommandLine
+
+# 2) Office or browser spawned a shell
+index=edr sourcetype=xmlwineventlog EventCode=1
+| eval parent=lower(InitiatingProcessFileName)
+| eval child=lower(Image)
+| where match(parent, "^(winword|excel|powerpnt|outlook|acrord32|chrome|msedge|firefox)\.exe$")
+    AND match(child, "(cmd|powershell|pwsh|wscript|cscript|mshta|rundll32)\.exe$")
+| table _time host user parent child CommandLine
+
+# 3) Encoded PowerShell
+index=edr sourcetype=xmlwineventlog EventCode=1 Image="*\\powershell.exe"
+| where match(lower(CommandLine), "-(enc|encodedcommand|ec)\s+[a-z0-9+/=]{40,}")
+| table _time host user ParentImage CommandLine
+
+# 4) Shell process holding a connection on a common reverse-shell port
+#    Requires Zeek conn logs joined to process telemetry by host and time.
+index=zeek sourcetype=bro_conn
+| where id.resp_p IN (4444, 1337, 31337, 9001, 5555)
+| stats count min(ts) as first_seen max(ts) as last_seen by id.orig_h id.resp_h id.resp_p
+| where count > 1
